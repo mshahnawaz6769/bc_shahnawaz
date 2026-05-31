@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ur" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Draw 🎴</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap');
+
+:root {
+  --gold: #f5c842;
+  --dark: #07070e;
+  --card-bg: #10101a;
+  --accent: #e63946;
+  --green: #2ec4b6;
+  --text: #e8e8f0;
+  --muted: #6b6b80;
+  --border: rgba(245,200,66,0.2);
+  --card-w: 80px;
+  --card-h: 112px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  font-family:'Rajdhani',sans-serif;
+  background:var(--dark);
+  color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 15% 40%, rgba(230,57,70,0.09) 0%,transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(245,200,66,0.07) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 90%, rgba(46,196,182,0.05) 0%,transparent 50%);
+}
+
+.container{max-width:720px;margin:0 auto;padding:28px 16px 70px;}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:36px;}
+.header h1{
+  font-family:'Bebas Neue',cursive;
+  font-size:clamp(2.8rem,9vw,4.5rem);
+  letter-spacing:5px;
+  background:linear-gradient(135deg,var(--gold),#fff5c0,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.header p{color:var(--muted);font-size:.85rem;letter-spacing:3px;text-transform:uppercase;margin-top:5px;}
+
+/* PANEL */
+.panel{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:26px 24px;
+  margin-bottom:20px;
+  position:relative;
+  overflow:hidden;
+}
+.panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.panel-title{
+  font-family:'Bebas Neue',cursive;font-size:1.35rem;letter-spacing:3px;
+  color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px;
+}
+.panel-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* FORM */
+.form-group{margin-bottom:18px;}
+label{display:block;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+input[type="text"],input[type="number"]{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px;padding:13px 16px;font-family:'Rajdhani',sans-serif;font-size:1.1rem;
+  font-weight:600;color:var(--text);outline:none;transition:border-color .3s,box-shadow .3s;
+}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,200,66,0.1);}
+input::placeholder{color:var(--muted);font-weight:400;}
+
+.hint{margin-top:7px;font-size:.78rem;color:var(--muted);letter-spacing:.5px;}
+
+/* BUTTON */
+.btn{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--gold),#d4a800);
+  border:none;border-radius:10px;
+  font-family:'Bebas Neue',cursive;font-size:1.3rem;letter-spacing:3px;color:#000;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 20px rgba(245,200,66,0.3);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(245,200,66,0.42);}
+.btn:active{transform:translateY(0);}
+
+/* BC INFO BAR */
+.bc-bar{
+  display:flex;align-items:center;justify-content:center;gap:20px;
+  padding:14px;background:rgba(245,200,66,0.06);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:18px;flex-wrap:wrap;
+}
+.bc-stat{text-align:center;}
+.bc-num{font-family:'Bebas Neue',cursive;font-size:2.2rem;color:var(--gold);line-height:1;}
+.bc-lbl{font-size:.72rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.bc-div{width:1px;height:40px;background:var(--border);}
+
+/* LIVE STATUS */
+.live-bar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:8px;margin-bottom:14px;
+  background:rgba(46,196,182,0.07);border:1px solid rgba(46,196,182,0.18);
+  font-size:.82rem;color:var(--green);letter-spacing:1px;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.8);}}
+
+/* ===== CARD FLIP ===== */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+@media(max-width:420px){
+  .cards-grid{grid-template-columns:repeat(4,1fr);gap:7px;}
+  :root{--card-w:68px;--card-h:95px;}
+}
+
+.card-wrap{
+  height:var(--card-h);
+  perspective:600px;
+  cursor:pointer;
+}
+.card-inner{
+  width:100%;height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  border-radius:12px;
+}
+.card-wrap.flipped .card-inner{transform:rotateY(180deg);}
+
+.card-face{
+  position:absolute;inset:0;
+  border-radius:12px;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(255,255,255,0.08);
+}
+
+/* BACK face */
+.card-back-face{
+  background:linear-gradient(145deg,#1c1c2e,#0d0d1a);
+  border-color:rgba(245,200,66,0.25);
+}
+.card-back-face .back-pattern{
+  font-family:'Bebas Neue',cursive;
+  font-size:2rem;color:rgba(245,200,66,0.1);
+  user-select:none;letter-spacing:2px;
+}
+
+/* FRONT face */
+.card-front-face{
+  background:linear-gradient(145deg,#1e3a20,#0f2012);
+  border-color:var(--green);
+  transform:rotateY(180deg);
+  box-shadow:0 0 18px rgba(46,196,182,0.25);
+  flex-direction:column;gap:2px;
+}
+.card-front-face .card-num-top{
+  position:absolute;top:6px;left:8px;
+  font-family:'Bebas Neue',cursive;font-size:.9rem;color:var(--green);opacity:.7;
+}
+.card-front-face .card-num-main{
+  font-family:'Bebas Neue',cursive;font-size:2rem;color:var(--green);
+  text-shadow:0 0 16px rgba(46,196,182,0.6);
+}
+.card-front-face .card-num-bot{
+  position:absolute;bottom:6px;right:8px;
+  font-family:'Bebas Neue',cursive;font-size:.9rem;color:var(--green);opacity:.7;
+  transform:rotate(180deg);
+}
+
+/* TAKEN card */
+.card-wrap.taken{cursor:not-allowed;}
+.card-wrap.taken .card-back-face{
+  background:linear-gradient(145deg,#1a0a0a,#110505);
+  border-color:rgba(230,57,70,0.25);
+  opacity:.45;
+}
+.card-wrap.taken .card-back-face .back-pattern{color:rgba(230,57,70,0.15);}
+.card-wrap.taken .card-back-face::after{
+  content:'🔒';position:absolute;font-size:1.3rem;
+}
+
+/* Available hoverable */
+.card-wrap.available:hover .card-back-face{
+  border-color:var(--gold);
+  box-shadow:0 8px 24px rgba(245,200,66,0.3);
+  transform:translateY(-3px);
+  transition:all .25s;
+}
+
+/* Dimmed - max reached */
+.card-wrap.dimmed{cursor:not-allowed;opacity:.35;}
+
+/* REMAINING */
+.remaining-bar{
+  text-align:center;padding:10px;
+  background:rgba(46,196,182,0.07);border:1px solid rgba(46,196,182,0.18);
+  border-radius:9px;margin-top:14px;
+  font-size:.88rem;color:var(--green);letter-spacing:1px;
+}
+.live-count{text-align:right;font-size:.75rem;color:var(--muted);margin-top:8px;letter-spacing:.5px;}
+
+/* RESULT */
+.result-inner{text-align:center;padding:10px;}
+.result-emoji{font-size:3.2rem;margin-bottom:10px;}
+.result-title{
+  font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:4px;
+  color:var(--gold);margin-bottom:6px;
+}
+.result-sub{color:var(--muted);font-size:.9rem;letter-spacing:1px;margin-bottom:16px;}
+.result-cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.res-card{
+  width:56px;height:72px;border-radius:10px;
+  background:linear-gradient(145deg,#1e3a20,#0f2012);
+  border:2px solid var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Bebas Neue',cursive;font-size:1.7rem;color:var(--green);
+  box-shadow:0 4px 18px rgba(46,196,182,0.3);
+}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#25d366,#1aad52);
+  color:#fff;padding:13px 28px;border-radius:12px;
+  font-family:'Bebas Neue',cursive;font-size:1.2rem;letter-spacing:2px;
+  text-decoration:none;box-shadow:0 4px 20px rgba(37,211,102,0.35);
+  transition:transform .2s,box-shadow .2s;
+}
+.wa-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(37,211,102,0.5);}
+.wa-note{margin-top:12px;font-size:.8rem;color:var(--muted);}
+
+/* ADMIN */
+.admin-link{text-align:center;margin-top:18px;font-size:.72rem;color:rgba(255,255,255,0.12);letter-spacing:1px;}
+.admin-link a{color:rgba(255,255,255,0.18);cursor:pointer;text-decoration:underline;}
+
+.admin-panel{
+  background:rgba(230,57,70,0.05);border:1px solid rgba(230,57,70,0.18);
+  border-radius:16px;padding:22px;margin-top:16px;
+}
+.admin-panel h3{
+  font-family:'Bebas Neue',cursive;font-size:1.15rem;color:var(--accent);
+  letter-spacing:3px;margin-bottom:14px;
+}
+.reset-btn{
+  background:linear-gradient(135deg,var(--accent),#b01020);color:#fff;
+  padding:10px 22px;border:none;border-radius:8px;
+  font-family:'Bebas Neue',cursive;font-size:1rem;letter-spacing:2px;cursor:pointer;
+  transition:all .2s;
+}
+.reset-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(230,57,70,0.4);}
+
+.log-table{margin-top:14px;width:100%;border-collapse:collapse;font-size:.82rem;}
+.log-table th{text-align:left;color:var(--muted);padding:5px 8px;letter-spacing:1px;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.07);}
+.log-table td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+.log-table tr:last-child td{border-bottom:none;}
+.badge-cards{
+  display:inline-flex;gap:4px;flex-wrap:wrap;
+}
+.badge-c{
+  background:rgba(245,200,66,0.15);border:1px solid rgba(245,200,66,0.3);
+  color:var(--gold);border-radius:5px;padding:1px 7px;
+  font-family:'Bebas Neue',cursive;font-size:1rem;
+}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🃏 LUCKY DRAW</h1>
+    <p>Card Selection Game — Live</p>
+  </div>
+
+  <!-- FORM PANEL -->
+  <div class="panel" id="formPanel">
+    <div class="panel-title">📝 Apni Info Bharo</div>
+
+    <div class="form-group">
+      <label>Aapka Naam</label>
+      <input type="text" id="playerName" placeholder="Naam yahan likho..." maxlength="30">
+    </div>
+
+    <div class="form-group">
+      <label>BC Amount — Kitna BC laga rahe ho?</label>
+      <input type="number" id="bcAmount" placeholder="Jaise: 5" min="1" max="20" step="1">
+      <div class="hint">💡 1 BC = 1 Card &nbsp;|&nbsp; Minimum 1, Maximum 20 cards</div>
+    </div>
+
+    <button class="btn" onclick="startGame()">CARDS DEKHO →</button>
+  </div>
+
+  <!-- CARDS PANEL -->
+  <div class="panel hidden" id="cardsPanel">
+    <div class="panel-title">🎴 Card Chuno</div>
+
+    <div class="live-bar">
+      <div class="dot"></div>
+      <span>LIVE — Har banda same cards dekh raha hai</span>
+    </div>
+
+    <div class="bc-bar">
+      <div class="bc-stat">
+        <div class="bc-num" id="dispBC">0</div>
+        <div class="bc-lbl">BC Amount</div>
+      </div>
+      <div class="bc-div"></div>
+      <div class="bc-stat">
+        <div class="bc-num" id="dispCards" style="color:var(--green)">0</div>
+        <div class="bc-lbl">Cards Milenge</div>
+      </div>
+      <div class="bc-div"></div>
+      <div class="bc-stat">
+        <div class="bc-num" id="dispSelected" style="color:var(--accent)">0</div>
+        <div class="bc-lbl">Select Kiye</div>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="remaining-bar hidden" id="remainingBar">
+      Aur <strong id="remainNum">0</strong> card chunne baqi hain — click karo!
+    </div>
+    <div class="live-count" id="liveCount"></div>
+  </div>
+
+  <!-- RESULT PANEL -->
+  <div class="panel hidden" id="resultPanel">
+    <div class="result-inner">
+      <div class="result-emoji">🎉</div>
+      <div class="result-title">Mubarak Ho!</div>
+      <div class="result-sub">Tumhare selected cards:</div>
+      <div class="result-cards" id="resultCards"></div>
+      <a class="wa-btn" id="waBtn" href="#" target="_blank">
+        <span>📲</span> WhatsApp pe Bhejo
+      </a>
+      <div class="wa-note" id="waSummary"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN LINK -->
+  <div class="admin-link"><a onclick="toggleAdmin()">admin panel</a></div>
+
+  <!-- ADMIN PANEL -->
+  <div class="admin-panel hidden" id="adminPanel">
+    <h3>⚙️ Admin Panel</h3>
+    <button class="reset-btn" onclick="resetAll()">🔄 Sab Reset Karo</button>
+    <div id="adminLog"><p style="color:var(--muted);font-size:.8rem;margin-top:12px;">Koi entry nahi abhi...</p></div>
+  </div>
+
+</div>
+
+<script>
+// ──────────────────────────────
+// CONFIG
+// ──────────────────────────────
+const WA_NUMBER = '923063194678'; // 03063194678 → international
+const TOTAL_CARDS = 20;
+const STORAGE_KEY = 'ldraw2_state';
+
+// ──────────────────────────────
+// STATE HELPERS
+// ──────────────────────────────
+function getState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {taken:{},log:[]}; }
+  catch { return {taken:{},log:[]}; }
+}
+function saveState(s) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+  try { const ch=new BroadcastChannel('ldraw2'); ch.postMessage('upd'); ch.close(); } catch(e){}
+}
+
+// Cross-tab sync
+try {
+  const ch = new BroadcastChannel('ldraw2');
+  ch.onmessage = () => { if(!document.getElementById('cardsPanel').classList.contains('hidden')) renderCards(); };
+} catch(e){}
+
+window.addEventListener('storage', e => {
+  if(e.key===STORAGE_KEY && !document.getElementById('cardsPanel').classList.contains('hidden')) renderCards();
+});
+
+// ──────────────────────────────
+// SESSION VARS
+// ──────────────────────────────
+let pName='', pBC=0, maxSel=0;
+let myCards = []; // card numbers selected this session
+
+// Shuffled order — generate once per page load and persist in sessionStorage
+function getShuffledOrder() {
+  const key = 'ldraw2_order';
+  const saved = sessionStorage.getItem(key);
+  if (saved) return JSON.parse(saved);
+  const arr = Array.from({length: TOTAL_CARDS}, (_, i) => i + 1);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  sessionStorage.setItem(key, JSON.stringify(arr));
+  return arr;
+}
+let CARD_ORDER = getShuffledOrder();
+
+// ──────────────────────────────
+// START GAME
+// ──────────────────────────────
+function startGame() {
+  const name = document.getElementById('playerName').value.trim();
+  const bc   = parseInt(document.getElementById('bcAmount').value);
+  if (!name)           { shake('playerName'); alert('Naam zaroori hai!'); return; }
+  if (!bc || bc < 1)   { shake('bcAmount');   alert('BC amount likho!'); return; }
+
+  pName  = name;
+  pBC    = bc;
+  maxSel = Math.min(bc, TOTAL_CARDS);
+
+  document.getElementById('dispBC').textContent    = pBC;
+  document.getElementById('dispCards').textContent = maxSel;
+  document.getElementById('dispSelected').textContent = 0;
+
+  document.getElementById('formPanel').classList.add('hidden');
+  document.getElementById('cardsPanel').classList.remove('hidden');
+
+  renderCards();
+  updateRemaining();
+}
+
+function shake(id) {
+  const el = document.getElementById(id);
+  el.style.borderColor='var(--accent)';
+  el.style.animation='shake .4s';
+  setTimeout(()=>{el.style.animation='';el.style.borderColor='';},500);
+}
+
+// ──────────────────────────────
+// RENDER CARDS
+// ──────────────────────────────
+function renderCards() {
+  const state = getState();
+  const grid  = document.getElementById('cardsGrid');
+  const takenNums = Object.keys(state.taken).map(Number);
+  const totalTaken = takenNums.length;
+
+  document.getElementById('liveCount').textContent =
+    `${totalTaken}/${TOTAL_CARDS} cards liye ja chuke hain`;
+
+  // Only rebuild DOM if needed (avoid flicker on my already-flipped cards)
+  const existing = grid.querySelectorAll('.card-wrap');
+  if (existing.length !== TOTAL_CARDS) {
+    buildGrid(state, takenNums);
+  } else {
+    updateGrid(state, takenNums, existing);
+  }
+}
+
+function buildGrid(state, takenNums) {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  for (const num of CARD_ORDER) {
+    grid.appendChild(makeCard(num, state, takenNums));
+  }
+}
+
+function updateGrid(state, takenNums, existing) {
+  existing.forEach((wrap, idx) => {
+    const num = idx + 1;
+    const isMine   = myCards.includes(num);
+    const isTaken  = takenNums.includes(num) && !isMine;
+    const maxDone  = myCards.length >= maxSel;
+
+    // Remove old class states, reapply
+    wrap.classList.remove('available','taken','dimmed','flipped');
+
+    if (isMine) {
+      wrap.classList.add('flipped');
+    } else if (isTaken) {
+      wrap.classList.add('taken');
+      wrap.onclick = null;
+    } else if (!maxDone) {
+      wrap.classList.add('available');
+      wrap.onclick = () => selectCard(num);
+    } else {
+      wrap.classList.add('dimmed');
+      wrap.onclick = null;
+    }
+  });
+}
+
+function makeCard(num, state, takenNums) {
+  const wrap  = document.createElement('div');
+  wrap.className = 'card-wrap';
+  wrap.dataset.num = num;
+
+  const isMine  = myCards.includes(num);
+  const isTaken = takenNums.includes(num) && !isMine;
+  const maxDone = myCards.length >= maxSel;
+
+  wrap.innerHTML = `
+    <div class="card-inner">
+      <div class="card-face card-back-face">
+        <div class="back-pattern">★</div>
+      </div>
+      <div class="card-face card-front-face">
+        <div class="card-num-top">${num}</div>
+        <div class="card-num-main">${num}</div>
+        <div class="card-num-bot">${num}</div>
+      </div>
+    </div>
+  `;
+
+  if (isMine) {
+    wrap.classList.add('flipped');
+  } else if (isTaken) {
+    wrap.classList.add('taken');
+  } else if (!maxDone) {
+    wrap.classList.add('available');
+    wrap.onclick = () => selectCard(num);
+  } else {
+    wrap.classList.add('dimmed');
+  }
+
+  return wrap;
+}
+
+// ──────────────────────────────
+// SELECT CARD
+// ──────────────────────────────
+function selectCard(num) {
+  if (myCards.length >= maxSel) return;
+  if (myCards.includes(num)) return;
+
+  const state = getState();
+  if (state.taken[num]) { renderCards(); return; } // race condition
+
+  // Save
+  state.taken[num] = { player: pName, bc: pBC, time: Date.now() };
+
+  // Update log
+  const entry = state.log.find(l => l.name === pName);
+  if (entry) { entry.cards.push(num); entry.bc = pBC; }
+  else        { state.log.push({ name: pName, bc: pBC, cards: [num], time: Date.now() }); }
+
+  saveState(state);
+  myCards.push(num);
+
+  // Flip just this card immediately
+  const wrap = document.querySelector(`.card-wrap[data-num="${num}"]`);
+  if (wrap) {
+    wrap.classList.remove('available');
+    wrap.classList.add('flipped');
+    wrap.onclick = null;
+  }
+
+  document.getElementById('dispSelected').textContent = myCards.length;
+  updateRemaining();
+  refreshOtherCards(state);
+
+  if (myCards.length >= maxSel) {
+    setTimeout(showResult, 700);
+  }
+}
+
+// Refresh non-mine cards without rebuilding all
+function refreshOtherCards(state) {
+  const takenNums = Object.keys(state.taken).map(Number);
+  const maxDone = myCards.length >= maxSel;
+  document.querySelectorAll('.card-wrap').forEach(wrap => {
+    const num = parseInt(wrap.dataset.num);
+    if (myCards.includes(num)) return;
+    wrap.classList.remove('available','taken','dimmed');
+    if (takenNums.includes(num)) {
+      wrap.classList.add('taken');
+      wrap.onclick = null;
+    } else if (!maxDone) {
+      wrap.classList.add('available');
+      wrap.onclick = () => selectCard(num);
+    } else {
+      wrap.classList.add('dimmed');
+      wrap.onclick = null;
+    }
+  });
+}
+
+// ──────────────────────────────
+// REMAINING BAR
+// ──────────────────────────────
+function updateRemaining() {
+  const left = maxSel - myCards.length;
+  const bar  = document.getElementById('remainingBar');
+  if (left > 0 && myCards.length >= 0) {
+    bar.classList.remove('hidden');
+    document.getElementById('remainNum').textContent = left;
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+// ──────────────────────────────
+// SHOW RESULT + WHATSAPP
+// ──────────────────────────────
+function showResult() {
+  document.getElementById('cardsPanel').classList.add('hidden');
+  document.getElementById('resultPanel').classList.remove('hidden');
+
+  // Cards display
+  document.getElementById('resultCards').innerHTML =
+    myCards.map(n => `<div class="res-card">${n}</div>`).join('');
+
+  // WhatsApp message
+  const msg = `🎴 *Lucky Draw Selection*\n👤 Naam: *${pName}*\n💰 BC Amount: *${pBC} BC*\n🃏 Cards: *${myCards.join(', ')}*\n🕒 Time: ${new Date().toLocaleTimeString('en-PK')}`;
+  const encoded = encodeURIComponent(msg);
+  const url = `https://wa.me/${WA_NUMBER}?text=${encoded}`;
+
+  document.getElementById('waBtn').href = url;
+  document.getElementById('waSummary').textContent =
+    `Message 03063194678 pe jayega — Cards: ${myCards.join(', ')}`;
+
+  // Auto open WhatsApp
+  setTimeout(() => { window.open(url, '_blank'); }, 1200);
+}
+
+// ──────────────────────────────
+// ADMIN
+// ──────────────────────────────
+function toggleAdmin() {
+  const p = document.getElementById('adminPanel');
+  p.classList.toggle('hidden');
+  if (!p.classList.contains('hidden')) renderAdminLog();
+}
+
+function resetAll() {
+  if (!confirm('Sab reset? Sare selections delete ho jayenge!')) return;
+  saveState({taken:{},log:[]});
+  location.reload();
+}
+
+function renderAdminLog() {
+  const state = getState();
+  const el    = document.getElementById('adminLog');
+  if (!state.log || state.log.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:.8rem;margin-top:12px;">Koi entry nahi abhi...</p>';
+    return;
+  }
+  const rows = state.log.map(e => `
+    <tr>
+      <td style="color:var(--text);font-weight:600">${e.name}</td>
+      <td style="color:var(--gold)">${e.bc} BC</td>
+      <td><div class="badge-cards">${e.cards.map(c=>`<span class="badge-c">${c}</span>`).join('')}</div></td>
+      <td style="color:var(--muted);font-size:.72rem">${new Date(e.time).toLocaleTimeString('en-PK')}</td>
+    </tr>
+  `).join('');
+
+  el.innerHTML = `
+    <table class="log-table">
+      <thead><tr>
+        <th>Naam</th><th>BC</th><th>Cards</th><th>Waqt</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// Shake animation
+const style = document.createElement('style');
+style.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
